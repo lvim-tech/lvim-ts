@@ -15,10 +15,7 @@ function M.missing_for_ft(ft)
     if ft == "" then
         return nil
     end
-    local ok, pkg = pcall(require, "lvim-pkg")
-    if not ok then
-        return nil
-    end
+    local pkg = require("lvim-pkg")
     -- Mirror manager.lang_for_buf's resolution (config.language_map first) so the install prompt checks/offers
     -- the SAME parser `activate` will want — else a mapped ft (e.g. `["html.handlebars"]="glimmer"`) offers the
     -- wrong/absent parser and auto_install can never satisfy it.

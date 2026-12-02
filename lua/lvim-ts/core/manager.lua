@@ -15,13 +15,6 @@ local M = {}
 ---@type table<string, integer[]>  Parsers with an install in flight (pending buffers to enable)
 local installing = {}
 
---- The lvim-pkg data hub, or nil when it is unavailable.
----@return table|nil
-local function pkg()
-    local ok, mod = pcall(require, "lvim-pkg")
-    return ok and mod or nil
-end
-
 --- Resolve the parser language for a buffer's filetype. A buffer-local `b:lvim_ts_lang`
 --- set by the OWNING plugin wins over every filetype mapping — the self-registration seam
 --- for buffers whose GRAMMAR is not their filetype (e.g. lvim-db's query editor: the ft
@@ -124,10 +117,7 @@ function M.activate(buf)
     if too_big(buf) then
         return -- skip treesitter entirely on oversized files
     end
-    local p = pkg()
-    if not p then
-        return
-    end
+    local p = require("lvim-pkg")
     if p.is_installed("parser", lang) then
         -- Migration: a parser compiled by the old nvim-treesitter may have no queries in
         -- our dir. Fetch them once before enabling so highlighting actually works.

@@ -10,7 +10,7 @@
 local config = require("lvim-ts.config")
 local manager = require("lvim-ts.core.manager")
 local data = require("lvim-ts.data")
-local ok_utils, utils = pcall(require, "lvim-utils.utils")
+local utils = require("lvim-utils.utils")
 
 local M = {}
 
@@ -63,48 +63,35 @@ function M.setup(opts)
     -- shared merge clean-REPLACES arrays, so an override like textobjects.types["function"]
     -- or a shorter ignore_install list drops the stale default tail (vim.tbl_deep_extend
     -- would index-merge and leave it behind).
-    if ok_utils and utils.merge then
-        utils.merge(config, opts or {})
-    elseif opts then
-        for k, v in pairs(opts) do
-            if type(v) == "table" and type(config[k]) == "table" then
-                config[k] = vim.tbl_deep_extend("force", config[k], v)
-            else
-                config[k] = v
-            end
-        end
-    end
+    utils.merge(config, opts or {})
 
     -- The plugin's own highlight groups, re-derived from the live palette on every ColorScheme /
     -- palette sync — the shared bind, so they track the theme like every other plugin's.
-    pcall(function()
-        require("lvim-utils.highlight").bind(require("lvim-ts.highlights").build)
-    end)
+    local hl = require("lvim-utils.highlight")
+    pcall(hl.bind, require("lvim-ts.highlights").build)
 
     -- The collapsed fold line. `enable` remembers the previous 'foldtext', so turning it off later
     -- hands the option back rather than guessing at a default.
     require("lvim-ts.core.fold").enable(config.fold and config.fold.text == true)
 
     -- Tell lvim-pkg which parser a filetype needs, for the unified prompt.
-    local ok, pkg = pcall(require, "lvim-pkg")
-    if ok then
-        pkg.register_provider("ts", function(ft)
-            local lang = M.missing_for_ft(ft)
-            if lang then
-                return { { kind = "parser", name = lang, label = "parser: " .. lang } }
-            end
-            return {}
-        end)
-        -- Silently install the configured parsers (ensure_installed).
-        ensure_installed(pkg)
-        -- Optionally update installed parsers that are behind the registry (one pass).
-        if config.update_outdated then
-            pkg.check_parsers_outdated(function(outdated)
-                if outdated and #outdated > 0 then
-                    pkg.update("parser", outdated, function() end)
-                end
-            end)
+    local pkg = require("lvim-pkg")
+    pkg.register_provider("ts", function(ft)
+        local lang = M.missing_for_ft(ft)
+        if lang then
+            return { { kind = "parser", name = lang, label = "parser: " .. lang } }
         end
+        return {}
+    end)
+    -- Silently install the configured parsers (ensure_installed).
+    ensure_installed(pkg)
+    -- Optionally update installed parsers that are behind the registry (one pass).
+    if config.update_outdated then
+        pkg.check_parsers_outdated(function(outdated)
+            if outdated and #outdated > 0 then
+                pkg.update("parser", outdated, function() end)
+            end
+        end)
     end
 
     -- Activate treesitter on every FileType, then sweep already-open buffers.
