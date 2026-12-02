@@ -30,8 +30,9 @@ requirement to lvim-pkg and drives buffer activation.
 ==============================================================================
 2. INSTALLATION                                       *lvim-ts-installation*
 
-Requires only `lvim-pkg` — its parser backend compiles parsers and installs
-their queries onto the runtimepath, so built-in |vim.treesitter| finds both.
+Requires `lvim-pkg` — its parser backend compiles parsers and installs
+their queries onto the runtimepath, so built-in |vim.treesitter| finds both —
+and `lvim-utils`.
 
 lvim-installer (recommended): install and manage it (with `lvim-pkg`) from the
 LVIM package manager — open the Plugins tab: >vim
@@ -42,8 +43,12 @@ external plugin manager is needed. With lvim-installer active, set
 `auto_install = false` so missing parsers are offered through the unified
 prompt instead of installing silently.
 
+lvim-pack reads `lua/lvim-ts/pack.lua` and installs the required plugins by itself;
+other plugin managers do not, so list them.
+
 Native (vim.pack): >lua
   vim.pack.add({
+      { src = "https://github.com/lvim-tech/lvim-utils" },
       { src = "https://github.com/lvim-tech/lvim-pkg" },
       { src = "https://github.com/lvim-tech/lvim-ts" },
   })

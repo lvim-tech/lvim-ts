@@ -1,7 +1,7 @@
 -- lvim-ts: :checkhealth lvim-ts
 --
 -- Checks the pieces the buffer-side treesitter runtime needs: built-in
--- vim.treesitter, the lvim-pkg engine (which compiles parsers and installs
+-- vim.treesitter, lvim-utils, the lvim-pkg engine (which compiles parsers and installs
 -- their queries), the parser compile toolchain (cc + tree-sitter CLI) and the
 -- config shape. Parser availability/installation itself is lvim-pkg's concern
 -- (see :checkhealth lvim-pkg).
@@ -27,6 +27,12 @@ function M.check()
         -- 0.12 is the set's floor. indent.lua alone would need 0.11: it consumes the `iter_matches` list-shape (match value is a
         -- LIST of nodes), which throws on 0.10 where each value is a single TSNode.
         h.error("Neovim >= 0.12 with built-in vim.treesitter is required")
+    end
+
+    if pcall(require, "lvim-utils.utils") then
+        h.ok("lvim-utils found")
+    else
+        h.error("lvim-utils not found — required")
     end
 
     local ok_pkg, pkg = pcall(require, "lvim-pkg")

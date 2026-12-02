@@ -16,8 +16,9 @@ requirement to lvim-pkg and drives buffer activation.
 
 ## Installation
 
-Requires only `lvim-pkg` — the parser backend there compiles parsers and installs
-their queries onto the runtimepath, so the built-in `vim.treesitter` finds both.
+Requires `lvim-pkg` — the parser backend there compiles parsers and installs
+their queries onto the runtimepath, so the built-in `vim.treesitter` finds both —
+and `lvim-utils`.
 
 ### lvim-installer (recommended)
 
@@ -34,8 +35,11 @@ missing parsers are offered through the unified prompt instead of installing sil
 
 ### Native (vim.pack)
 
+lvim-pack reads `lua/lvim-ts/pack.lua` and installs the required plugins by itself; other plugin managers do not, so list them.
+
 ```lua
 vim.pack.add({
+    { src = "https://github.com/lvim-tech/lvim-utils" },
     { src = "https://github.com/lvim-tech/lvim-pkg" },
     { src = "https://github.com/lvim-tech/lvim-ts" },
 })
@@ -132,6 +136,7 @@ active, since its statements are extended-JSON commands.
 
 - Neovim with built-in `vim.treesitter` (no nvim-treesitter).
 - `lvim-pkg` (parser compilation + query install; also bootstraps the tree-sitter CLI).
+- `lvim-utils` (config merge and shared helpers).
 
 ## Part of the LVIM ecosystem
 
