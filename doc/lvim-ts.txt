@@ -67,7 +67,7 @@ registers on-demand activation + the parser requirement provider. >lua
       ignore_install = {},       -- excluded when ensure_installed = "all"
   })
 <
-Fields (|LvimTsConfig|):
+Fields (`LvimTsConfig`):
 
   auto_install      boolean         Install a missing parser automatically on
                                    the first open of its filetype. Default true.
